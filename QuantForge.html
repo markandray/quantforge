@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#090d14;color:#edf2fa;font:14px system-ui;--g:#39dbaf;--r:#ff687f;--m:#91a0b6}main,header{max-width:1530px;margin:auto;padding:0 3%}header,section,.row,nav{display:flex;align-items:center;gap:12px}header{height:74px}strong{font-size:22px;letter-spacing:-1px}small,label,th{color:var(--m);font:12px system-ui}small{display:block;margin-bottom:6px}button,select,input{background:#1a2332;color:inherit;border:1px solid #2b3647;padding:8px 12px;border-radius:7px;cursor:pointer;font-weight:600}button:hover,select:hover{border-color:var(--g)}.push{margin-left:auto}.green,.up{color:var(--g)}.down{color:var(--r)}.green{background:#10302c;padding:6px 10px;border-radius:6px;font-size:12px}#pause{background:var(--g);color:#08281f;min-width:92px}section,article,dialog{background:#101722;border:1px solid #232e3e;border-radius:13px;overflow:hidden;color:inherit}section{padding:19px 22px;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}b,td,.num{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}section b{font-size:16px}#price{font-size:25px}main>div{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(320px,1fr);gap:14px}nav{height:54px;padding:0 18px;border-bottom:1px solid #222e3e;font-weight:600}nav button{background:none;border:none;color:var(--m);padding:6px 9px}nav button.active{background:#243146;color:white}canvas{width:100%;display:block;height:375px}table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap}td,th{padding:10px 16px}th:first-child,td:first-child{text-align:left}#book td{padding:3px 17px;height:22px}#book th{padding:10px 17px}#book .spread td{height:38px;background:#17202e}#rank td{border-top:1px solid #202939;height:44px}td:first-child{font-family:system-ui}.pad{padding:17px 19px}.bar{height:6px;background:var(--r);margin:14px 0;border-radius:4px;overflow:hidden}.bar div{height:100%;background:var(--g)}p{color:#a5b3c7;line-height:1.55;font-size:13px}dialog{max-width:510px;color:white;padding:24px}dialog::backdrop{background:#030710bd}#signal{font-size:25px}#history{height:210px}footer{padding:16px 0;color:var(--m);font-size:12px}svg{vertical-align:middle}input{width:77px}#depth{height:375px}[hidden]{display:none!important}
 @media(max-width:960px){main>div{grid-template-columns:100%}header label,.optional{display:none}header{gap:6px}td,th{padding:9px}article{overflow:auto}}@media(max-width:550px){header strong{font-size:16px}header button,select{padding:7px}#pause{min-width:70px}section{padding:12px}section b{font-size:13px}nav{gap:3px;padding:0 9px}canvas{height:300px}.green{font-size:10px}}
 </style>
-<header><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" fill="#39dbaf" rx="10"/><path d="M4 18H10L14 8L19 26L23 15L26 18H30" fill="none" stroke="#09251e" stroke-width="3"/></svg><strong>QuantForge</strong><label>Exchange simulator</label><button id="mode" class="push">Backtest</button><span class="green" id="state">● Live</span><select id="speed" aria-label="Simulation speed"><option value="1">1×</option><option>2×</option><option>5×</option><option>20×</option></select><button id="pause">Ⅱ Pause</button><button id="reset" title="Restart this session">↻ Reset</button><button id="help" aria-label="How it works">?</button></header>
+<header><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" fill="#39dbaf" rx="10"/><path d="M4 18H10L14 8L19 26L23 15L26 18H30" fill="none" stroke="#09251e" stroke-width="3"/></svg><strong>QuantForge</strong><label>Exchange simulator</label><button id="mode" class="push">Backtest</button><span class="green" id="state">● Simulated</span><select id="speed" aria-label="Simulation speed"><option value="1">1×</option><option>2×</option><option>5×</option><option>20×</option></select><button id="pause">Ⅱ Pause</button><button id="reset" title="Restart this session">↻ Reset</button><button id="help" aria-label="How it works">?</button></header>
 <main><section id="stats"></section><div>
 <article><nav>Price action <label class="optional">NOVA / USD</label><span class="push" id="frames"><button class="active">1m</button><button>5m</button><button>15m</button></span></nav><canvas id="chart"></canvas></article>
 <article><nav id="tabs"><button class="active">Order book</button><button>Depth</button><label class="push">USD · shares</label></nav><table id="book"></table><canvas hidden id="depth"></canvas></article>
@@ -107,7 +107,7 @@ function draw(){
  let i=$('model').selectedIndex,u=prob[i],action=u>=.55?'BUY':u<=.45?'SELL':'HOLD'
  $('info').innerHTML='<div class="row"><b id="signal" class="'+(action==='HOLD'?'':color(u-.5))+'">'+action+'</b><label class="push">'+(100*Math.max(u,1-u)).toFixed(1)+'% '+(u>=.5?'up':'down')+' confidence</label></div><div class="bar"><div style="width:'+100*u+'%"></div></div><div class="row"><b class="up">↑ '+(100*u).toFixed(1)+'%</b><b class="push down">↓ '+(100-100*u).toFixed(1)+'%</b></div><p>Next 10s midpoint move · 55% trade threshold</p><div class="row"><label>Directional accuracy</label><b class="push">'+(hits[i]*100/(trials||1)).toFixed(1)+'%</b></div><p>'+trials+' non-flat moves · 6,000 training ticks</p>'
  $('log').innerHTML=head('Time|Strategy|Side|Shares|Avg price ($)|Fee ($)')+logs.filter(r=>!$('filter').selectedIndex||r[1]===$('filter').value).slice(0,10).map(([time,name,s,k,p])=>'<tr><td>'+time+'</td><td>'+name+'</td><td class="'+color(s)+'">'+(s>0?'BUY':'SELL')+'</td><td>'+k+'</td><td>'+money(p)+'</td><td>'+money(k*.005)+'</td></tr>').join('')
- $('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';$('state').textContent=t>=2340?'Closed':paused?'Paused':'● Live';$('pause').disabled=$('buy').disabled=$('sell').disabled=t>=2340
+ $('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';$('state').textContent=t>=2340?'Closed':paused?'Paused':'● Simulated';$('pause').disabled=$('buy').disabled=$('sell').disabled=t>=2340
 }
 names.forEach(n=>$('filter').add(new Option(n,n)))
 function buttons(id,fn){let list=[...$(id).querySelectorAll('button')];list.forEach((el,i)=>el.onclick=()=>{list.forEach(b=>b.classList.toggle('active',b===el));fn(i);draw()})}
@@ -133,6 +133,7 @@ start();schedule();$('speed').onchange=schedule
 </style>
 <main id="lab" hidden>
 <h2>Historical backtest</h2>
+<p id="demoNote" hidden>Browser demo · Sample prices from 2007–2016. Import a CSV under Single stock for other dates. <a href="https://github.com/markandray/quantforge#quick-start" target="_blank" rel="noopener">Run locally for Yahoo Finance data ↗</a></p>
 <nav style="margin-bottom:16px"><button id="one" class="active">Single stock</button><button id="many">Multi-ticker</button></nav>
 <div id="batch" hidden>
 <form id="basket"><section>
@@ -251,6 +252,12 @@ $('file').onchange=async e=>{
  e.target.value=''
 }
 $('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportText],{type:'text/csv'}));a.download='QuantForge-'+$('ticker').value+'-'+$('from').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const hosted=location.protocol!=='file:'&&!['127.0.0.1','localhost'].includes(location.hostname)
+if(hosted){
+ $('lookup').hidden=true
+ $('provider').parentElement.hidden=true
+ $('demoNote').hidden=false
+}
 const units=new Map()
 $('lookup').onsubmit=async e=>{
  e.preventDefault()
@@ -266,7 +273,7 @@ $('lookup').onsubmit=async e=>{
  }catch{$('status').textContent='Connection failed. Reopen Start QuantForge.command and retry.'}
  finally{$('fetch').disabled=false}
 }
-if(location.protocol==='file:'){
+if(location.protocol==='file:'||hosted){
  $('fetch').disabled=true;$('symbol').disabled=true;$('status').textContent='Open Start QuantForge.command for online prices.'
 }
 let basketPlot,report
@@ -281,10 +288,10 @@ function defaults(){
  $('stocks').value=offline?keys.join(', '):'AAPL, MSFT, NVDA, AMZN'
  $('begin').value=offline?'2012-01-03':(new Date().getFullYear()-3)+'-01-01'
  $('finish').value=''
- $('progress').textContent=offline?'Sample stocks: MSFT, IBM, SBUX, AAPL. Open Start QuantForge.command for online prices.':'Enter Yahoo Finance symbols. Each run requests fresh prices.'
+ $('progress').textContent=hosted?'Available stocks: AAPL, MSFT, IBM and SBUX.':offline?'Sample stocks: MSFT, IBM, SBUX, AAPL. Open Start QuantForge.command for online prices.':'Enter Yahoo Finance symbols. Each run requests fresh prices.'
  $('dashboard').hidden=true
 }
-if(location.protocol==='file:'){$('provider').options[0].disabled=true;$('provider').selectedIndex=1}
+if(location.protocol==='file:'||hosted){$('provider').options[0].disabled=true;$('provider').selectedIndex=1}
 defaults();$('provider').onchange=defaults
 $('basket').oninput=()=>{$('dashboard').hidden=true;$('progress').textContent=''}
 $('focusStock').onchange=()=>basketPlot()

@@ -1,5 +1,9 @@
 # QuantForge
 
+**[Launch the live demo](https://markandray.github.io/quantforge/)** · [Open historical backtests](https://markandray.github.io/quantforge/#backtest)
+
+The hosted demo includes the simulator, four sample stocks, and CSV import. Run locally for Yahoo Finance requests.
+
 Compare a neural network and logistic regression against buy and hold across several stocks. Then switch to a simulated exchange to see how spreads, order queues, and fees affect execution.
 
 QuantForge runs locally. The browser trains the models and renders the charts. A small Python server fetches historical prices on demand. No brokerage account or API key is required.
